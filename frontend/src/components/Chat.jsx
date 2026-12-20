@@ -14,6 +14,7 @@ import {
   deleteConversationAndStartFresh,
   startNewConversation,
 } from '../chat/conversationLifecycle.js'
+import { messageCitations } from '../chat/citations.js'
 import './ChatPhase3.css'
 
 const QUICK_STARTS = [
@@ -41,6 +42,7 @@ function formatTime(value, timeZone) {
 
 function Message({ msg, timeZone, onCopy, copied }) {
   const isUser = msg.role === 'user'
+  const citations = messageCitations(msg)
   return (
     <article className={`chat-message ${isUser ? 'from-user' : 'from-assistant'}`}>
       {!isUser && <div className="chat-avatar assistant-avatar"><Heart size={15} fill="currentColor" /></div>}
@@ -62,9 +64,22 @@ function Message({ msg, timeZone, onCopy, copied }) {
             }}>{msg.content}</ReactMarkdown>
           )}
         </div>
-        {!isUser && (msg.rag_used || msg.metadata?.rag_used || msg.safety_follow_up_required || msg.metadata?.safety_follow_up_required || msg.crisis_detected || msg.metadata?.crisis_detected) && (
+        {citations.length > 0 && (
+          <details className="chat-sources">
+            <summary><BookOpen size={15} aria-hidden="true" /> {citations.length === 1 ? 'View source' : 'View sources (' + citations.length + ')'}</summary>
+            {citations.map(source => (
+              <div key={source.label} className="chat-source-entry">
+                <strong>[{source.label}] {source.topic}</strong>
+                <p>{source.summary}</p>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  {source.title} · PDF p. {source.page} <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              </div>
+            ))}
+          </details>
+        )}
+        {!isUser && (msg.safety_follow_up_required || msg.metadata?.safety_follow_up_required || msg.crisis_detected || msg.metadata?.crisis_detected) && (
           <div className="chat-message-badges">
-            {(msg.rag_used || msg.metadata?.rag_used) && <span><BookOpen size={12} /> Knowledge resources used</span>}
             {(msg.safety_follow_up_required || msg.metadata?.safety_follow_up_required || msg.crisis_detected || msg.metadata?.crisis_detected) && <span className="safety-badge"><AlertCircle size={12} /> Safety check-in included</span>}
           </div>
         )}
@@ -227,7 +242,7 @@ export default function Chat() {
       setStreamedResponse('')
       if (data.session_id && data.session_id !== sessionId) setSessionId(data.session_id)
       addMessage({
-        role: 'assistant', content: data.response, rag_used: data.rag_used,
+        role: 'assistant', content: data.response, citations: data.citations,
         safety_follow_up_required: data.safety_follow_up_required,
       })
       if (data.risk) setRiskData(data.risk)

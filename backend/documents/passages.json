@@ -1,0 +1,94 @@
+{
+  "relaxation": {
+    "file": "anxiety_tips.pdf",
+    "title": "Relaxation Skills for Anxiety",
+    "sha256": "0e2af041b3f0ad2c4bccb66513775d74fd9c0aadd1c69ccefd54e0d3e7ef11c6",
+    "passages": [
+      {
+        "id": "stress", "page": 3,
+        "topic": "Facing a stressful situation",
+        "terms": "stress anxiety anxious nervous worried nerves pressure overwhelmed tension relax fear coping calm",
+        "summary": "A relaxation skill can help you stay with a difficult task. Practise it at quieter times too. The aim is to make room for the next step, without expecting all anxiety to disappear."
+      },
+      {
+        "id": "breath", "page": 4,
+        "topic": "Slow belly breathing",
+        "terms": "breathing breathe breath diaphragmatic inhale exhale abdomen belly deep breaths",
+        "summary": "Sit comfortably with your feet supported. Rest a hand on your belly and notice it move gently with each breath. Keep the pace easy and avoid forcing a deep breath."
+      },
+      {
+        "id": "senses", "page": 5,
+        "topic": "Noticing your surroundings",
+        "terms": "grounding senses mindfulness observation colors objects present moment surroundings shapes notice",
+        "summary": "Look at a picture or the space around you. Describe a colour, a shape and a shadow. Notice the difference between what you can see and the thoughts it brings up."
+      },
+      {
+        "id": "thoughts", "page": 6,
+        "topic": "Observing thoughts without judgement",
+        "terms": "overthinking racing thoughts rumination worry worrying replaying restless mind wandering thinking mindfulness meditation control",
+        "summary": "Notice a thought as it arises. Rather than trying to push it away, let it pass and return attention to the present. A wandering mind is an opportunity to practise noticing."
+      },
+      {
+        "id": "muscles", "page": 7,
+        "topic": "Progressive muscle relaxation",
+        "terms": "tight tense muscles tension shoulders jaw progressive muscle relaxation stiffness pmr",
+        "summary": "Progressive muscle relaxation involves learning the difference between tension and release in one muscle group at a time. Keep the effort gentle and skip anything uncomfortable."
+      },
+      {
+        "id": "options", "page": 9,
+        "topic": "Choosing a relaxation exercise",
+        "terms": "relaxation techniques exercises alternatives unwind soothing calm strategies relax coping",
+        "summary": "Different approaches suit different people. Compare a breathing practice, a mindfulness exercise and muscle relaxation, and choose what feels manageable."
+      },
+      {
+        "id": "activities", "page": 10,
+        "topic": "Enjoyment and accomplishment",
+        "terms": "pleasure enjoyable activities enjoyment hobbies mastery achievement motivation accomplishment play leisure",
+        "summary": "Think of something you enjoy for its own sake and something that gives a small sense of progress. Either can be a starting point for choosing an activity."
+      },
+      {
+        "id": "time", "page": 11,
+        "topic": "Managing time and tasks",
+        "terms": "time management tasks busy multitasking deadlines workload rushing schedule priorities productivity",
+        "summary": "Choose a realistic amount of work for the time available. Limit multitasking and leave room in the day for rest and things you enjoy."
+      },
+      {
+        "id": "support", "page": 11,
+        "topic": "Making time for support",
+        "terms": "social support lonely loneliness connection isolation friends friendship isolated company reach out",
+        "summary": "Consider making time for someone whose company feels supportive. A positive interaction can be valuable even when you do not want to discuss a problem."
+      },
+      {
+        "id": "sleep", "page": 11,
+        "topic": "Making room for sleep",
+        "terms": "sleep sleeping bedtime rest insomnia tired asleep night",
+        "summary": "Leave enough time for sleep when planning the day. If sleep difficulties persist, consider discussing them with a qualified professional."
+      },
+      {
+        "id": "routine", "page": 12,
+        "topic": "Planning a relaxation routine",
+        "terms": "daily habit relaxation plan practice routine wellness selfcare weekly schedule",
+        "summary": "Choose one exercise to try, decide when and how often to practise, and leave room to change the plan if it does not suit you."
+      }
+    ]
+  },
+  "study": {
+    "file": "study_focus.pdf",
+    "title": "Focusing on how students study",
+    "sha256": "85397245392043eca812fa2ba9c62f6831cedad18a5bf41538f657de3cfed22b",
+    "passages": [
+      {
+        "id": "revision", "page": 5,
+        "topic": "Testing your recall",
+        "terms": "studying revision study learning studying self testing recall memorise focus concentration practice quizzes flashcards",
+        "summary": "Try a practice question before looking back at your notes. The study discusses self-testing and cautions that findings from one self-reported sample may not hold for every student."
+      },
+      {
+        "id": "partner", "page": 6,
+        "topic": "Studying with a partner",
+        "terms": "study group partner classmates quiz together pairs peer friends studying examples",
+        "summary": "When studying together, try taking turns making up examples or asking each other questions. The authors distinguish active practice from simply reading notes together."
+      }
+    ]
+  }
+}

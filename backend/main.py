@@ -68,7 +68,7 @@ async def root():
 async def health():
     from db.supabase import is_configured, probe_database
     from services.emotion_service import is_model_loaded, get_backend
-    from services.rag_service import is_rag_available
+    from services.rag_service import is_rag_available, rag_status
     configured = is_configured()
     reachable = await probe_database() if configured else False
     payload = {
@@ -79,6 +79,7 @@ async def health():
         "emotion_provider_configured": is_model_loaded(),
         "emotion_backend": get_backend(),
         "rag_available": is_rag_available(),
+        "retrieval": rag_status(),
         "version": "4.5.1",
     }
     return payload if reachable else JSONResponse(status_code=503, content=payload)

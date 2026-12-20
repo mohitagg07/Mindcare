@@ -1,5 +1,16 @@
-MindCare local wellness reference documents
+MindCare local reference library
 
-PDF files in this folder are loaded at API startup by the lightweight pypdf retrieval service. The agent searches these local texts by keyword when appropriate.
+Only passages.json is searchable. Each entry is an editorial paraphrase with a
+1-based PDF page, a stable topic ID and search terms. The source file SHA-256
+must match at startup. Extra PDFs are ignored. The clinician handbook is
+deliberately outside the chat corpus. These summaries have not had clinical
+review. Check reuse rights and obtain a domain review before expanding scope.
 
-To add a reference: place a properly licensed, accessible PDF here and restart the API. Avoid copyrighted material without permission and do not treat retrieved content as clinical advice. This implementation deliberately does not install ChromaDB, embeddings, sentence-transformers, or Torch.
+To add a page, verify the original, update passages.json and its file hash,
+add the immutable PDF version to frontend/src/chat/citations.js, and add
+both positive and unsupported examples to ../evals/queries.tsv. Run the
+retrieval suite, including the frontend reference tests, before release.
+
+potion.int8 is a quantized whole-word subset of minishlab/potion-base-8M (MIT).
+Attribution and license are in POTION_LICENSE.txt. Rebuild instructions,
+model revision, regression results and limitations are in ../../README.md.

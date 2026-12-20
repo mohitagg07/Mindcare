@@ -14,8 +14,5 @@ groq>=0.31.0,<1.0.0
 # Secure profile-photo image validation, resize, and metadata stripping
 Pillow>=13.0.0,<14.0.0
 
-# Lightweight local PDF retrieval
-pypdf>=5.0.0,<7.0.0
-
 # Lightweight sentiment signal for trend estimates
 vaderSentiment==3.3.2

@@ -18,10 +18,35 @@ MindCare is a mental-wellbeing support application built with React + Vite, Fast
 - **Database:** Supabase PostgreSQL through PostgREST using the signed-in user's JWT; Row Level Security is enabled
 - **LLM/agent:** AsyncGroq with bounded tool calling; default text model `openai/gpt-oss-20b` (overridable via `GROQ_CHAT_MODEL`)
 - **Vision:** Groq's configurable `qwen/qwen3.8-27b` vision model; explicit unavailable state if the provider fails
-- **Retrieval:** lightweight PDF text extraction and keyword retrieval using pypdf
+- **Retrieval:** local BM25 and 256-dimensional static embeddings with page citations
 - **Tests:** pytest and Node's built-in test runner; integration tests requiring external credentials are intentionally not run against production data
 
 No MongoDB driver or MongoDB fallback is included. Normal data operations use caller access tokens for PostgREST and Storage, so RLS remains active. A Supabase service-role key is optional and used only by the server-side account deletion endpoint; it is never sent to the browser.
+
+## How MindCare finds and cites references
+
+The read-only search tool ranks 13 page-specific summaries from two PDFs. The index uses BM25 on topic terms plus cosine similarity between pooled word embeddings. A small Hindi and Hinglish vocabulary maps common phrases to English topics. Support for other wording is limited. The clinical handbook and unlisted PDFs are excluded. See [the corpus](backend/documents/passages.json) and [maintenance notes](backend/documents/README.txt).
+
+Search runs in the API process with no embedding service, model download, database migration or new key. Groq still receives the chat context and retrieved summaries for generation. A changed PDF is skipped. If vector verification fails, BM25 remains available. Check `/api/health` for the retrieval mode and passage count. An example of a healthy index is `{"mode":"hybrid","passages":13}`.
+
+The model chooses when to search. At most two results per lookup and four distinct results per turn are available. Chat returns only references with valid markers such as `[S1]` from this turn. Expand **View source** to see a paraphrase, the original PDF title, page and link. Citation metadata is stored with the assistant message so a replay does not require a new search. Marker validation establishes reference identity. It cannot establish whether every generated claim follows from the cited text.
+
+### Offline evaluation
+
+From `backend/`, run `python -m evals.retrieval` and `python -m pytest tests/test_retrieval.py -q`. The latter also runs in the existing CI suite. The 104 synthetic examples in [queries.tsv](backend/evals/queries.tsv) include 72 answerable questions and 32 that should return no passage. The evaluation reports top-1 accuracy by language, hit rate and reciprocal rank at two, abstention and individual misses.
+
+| Search configuration | Correct first result | Correct abstention |
+| --- | ---: | ---: |
+| Same corpus and filters, lexical only | 62/72 | 32/32 |
+| Hybrid | 70/72 | 32/32 |
+
+These are development regression results. They measure this small retrieval fixture, not real-world clinical performance, tool selection or answer quality. Indirect expressions such as “butterflies before speaking on stage” can still miss. The tests use mocked generation to check streaming, citation integrity and replay.
+
+### Rebuilding the optional embedding asset
+
+The bundled 786-word vocabulary comes from [MinishLab Potion Base 8M](https://huggingface.co/minishlab/potion-base-8M/tree/bf8b056651a2c21b8d2565580b8569da283cab23) under the [MIT license](backend/documents/POTION_LICENSE.txt). The build keeps up to ten neighbouring whole words per known search term and quantizes each vector to signed bytes. This is a compact subset of the English model. It uses no user data.
+
+Download `model.safetensors` and `tokenizer.json` from that pinned revision into a temporary directory. In a separate build environment with NumPy and safetensors, run `python scripts/build_vectors.py /path/to/model` from `backend/`. The script checks both input hashes. After reviewing any asset change, update `VECTOR_SHA` in `services/rag_service.py` and rerun the tests.
 
 ## Brand, profile and personalization
 

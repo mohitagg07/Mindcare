@@ -70,6 +70,7 @@ def build_message_rows(
     rag_used: bool = False,
     safety_source: str | None = None,
     crisis_detected: bool | None = None,
+    citations: list[dict] | None = None,
 ) -> list[dict]:
     """Build same-column-set rows for PostgREST bulk insert.
 
@@ -88,6 +89,8 @@ def build_message_rows(
         "rag_used": rag_used,
         "risk_score_status": "unassessed",
     }
+    if citations and not safety_follow_up_required:
+        assistant_metadata["citations"] = citations
     if safety_source:
         assistant_metadata["safety_signal_source"] = safety_source
     return [
@@ -275,7 +278,8 @@ def _replay_turn_payload(saved_turn: dict) -> dict:
         "crisis_detected": False,
         "safety_follow_up_required": safety_required,
         "safety_signal_source": metadata.get("safety_signal_source"),
-        "rag_used": bool(metadata.get("rag_used")),
+        "rag_used": bool(metadata.get("citations")),
+        "citations": metadata.get("citations", []),
         "agent_tools_used": [],
         "trajectory": {"trend": "unknown", "available": False, "note": "Experimental composite trajectory is disabled pending validation."},
         "context_status": "replayed",
@@ -517,6 +521,7 @@ async def chat_endpoint(req: ChatRequest, current_user=Depends(get_current_user)
         raise HTTPException(status_code=503, detail="MindCare could not generate a reply just now. Please try again.") from exc
     response = generated["response"]
     tools_used = generated.get("tools_used", [])
+    citations = generated.get("citations", [])
     latency_ms = int((time.perf_counter() - started) * 1000)
 
     persistence_status = "not_saved"
@@ -526,7 +531,7 @@ async def chat_endpoint(req: ChatRequest, current_user=Depends(get_current_user)
             rows = build_message_rows(
                 session_id=session_id, user_id=uid, request=req, response=response,
                 risk_score=None, latency_ms=latency_ms, safety_follow_up_required=False,
-                rag_used=("search_wellness_knowledge" in tools_used), safety_source=None,
+                rag_used=bool(citations), citations=citations, safety_source=None,
             )
             await insert_row("messages", token, rows)
             persistence_status = "saved"
@@ -562,7 +567,8 @@ async def chat_endpoint(req: ChatRequest, current_user=Depends(get_current_user)
         "recommendations": get_recommendations(),
         "crisis_detected": False,
         "safety_follow_up_required": False,
-        "rag_used": "search_wellness_knowledge" in tools_used,
+        "rag_used": bool(citations),
+        "citations": citations,
         "agent_tools_used": tools_used,
         "trajectory": {"trend": "unknown", "available": False, "note": "Experimental composite trajectory is disabled pending validation."},
         "context_status": "full" if not context_warnings else "partial",
@@ -780,6 +786,7 @@ async def chat_stream_endpoint(req: ChatRequest, current_user=Depends(get_curren
                     final_meta = event
                     tools_used = event.get("tools_used", []) if isinstance(event.get("tools_used"), list) else []
 
+            citations = (final_meta or {}).get("citations", [])
             response = final_meta.get("response") if isinstance(final_meta, dict) else "".join(response_parts)
             if not isinstance(response, str) or not response.strip():
                 raise RuntimeError("MindCare did not receive a complete response from the model")
@@ -792,7 +799,7 @@ async def chat_stream_endpoint(req: ChatRequest, current_user=Depends(get_curren
                     rows = build_message_rows(
                         session_id=session_id, user_id=uid, request=req, response=response,
                         risk_score=None, latency_ms=latency_ms, safety_follow_up_required=False,
-                        rag_used=("search_wellness_knowledge" in tools_used), safety_source=None,
+                        rag_used=bool(citations), citations=citations, safety_source=None,
                     )
                     await insert_row("messages", token, rows)
                     persistence_status = "saved"
@@ -843,7 +850,8 @@ async def chat_stream_endpoint(req: ChatRequest, current_user=Depends(get_curren
                 "recommendations": get_recommendations(),
                 "crisis_detected": False,
                 "safety_follow_up_required": False,
-                "rag_used": "search_wellness_knowledge" in tools_used,
+                "rag_used": bool(citations),
+                "citations": citations,
                 "agent_tools_used": tools_used,
                 "trajectory": {
                     "trend": "unknown",

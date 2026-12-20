@@ -299,3 +299,20 @@
  .chat-message-meta,.chat-delivery-status{font-size:10.5px}
  .chat-memory-primary,.chat-memory-secondary,.chat-message-actions button{font-size:11px}
 }
+
+.chat-sources {
+  padding: 0 12px;
+  border: 1px solid #d7e5db;
+  border-radius: 12px;
+  background: #f6f9f4;
+  color: #2d5143;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.chat-sources summary { padding: 10px 0; cursor: pointer; font-weight: 600; }
+.chat-sources svg { vertical-align: middle; }
+.chat-sources summary:focus-visible, .chat-sources a:focus-visible { outline: 2px solid #326749; outline-offset: 3px; }
+.chat-source-entry { border-top: 1px solid #d7e5db; padding: 12px 0; }
+.chat-source-entry p { margin: 5px 0 8px; }
+.chat-source-entry a { color: #226349; text-underline-offset: 3px; text-decoration: underline; }
