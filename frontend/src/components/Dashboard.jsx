@@ -6,8 +6,6 @@ import {
   Check,
   ChevronRight,
   ClipboardList,
-  Compass,
-  Footprints,
   MessageCircle,
   RotateCcw,
   UserRound,
@@ -23,30 +21,27 @@ const STARTING_POINTS = [
     id: 'talk',
     mode: 'listen',
     label: 'Talk it through',
-    description: 'A little space to say what is on your mind.',
+    description: 'Put your thoughts into words without advice.',
     helper: 'We can start with whatever feels most important to you.',
     actionLabel: 'Start talking',
-    Icon: MessageCircle,
     prompt: "I'd like you to listen first. Help me put words to what's on my mind without rushing to advice.",
   },
   {
     id: 'clarity',
     mode: 'explore',
     label: 'Get some clarity',
-    description: 'Untangle a thought or feeling, one piece at a time.',
+    description: 'Explore one question at a time.',
     helper: 'We can slow things down and look at one piece at a time.',
     actionLabel: 'Work it through',
-    Icon: Compass,
     prompt: "Help me sort through something on my mind. Ask gentle questions and help me find some clarity before suggesting solutions.",
   },
   {
     id: 'next-step',
     mode: 'next_step',
     label: 'Find a next step',
-    description: 'Think through one small, realistic thing you could do.',
+    description: 'Pick one thing you can do today.',
     helper: 'We will keep the next step small and manageable.',
     actionLabel: 'Find a next step',
-    Icon: Footprints,
     prompt: "Help me identify one small, realistic next step for what's on my mind. Keep it practical and don't overwhelm me with a long list.",
   },
 ]
@@ -162,7 +157,7 @@ export default function Dashboard() {
     createNewSession()
     setPendingAssessmentFollowUpId(null)
     setConversationMode(mode)
-    if (prompt) setPendingChatPrompt?.(prompt)
+    setPendingChatPrompt(prompt)
     setActivePage('chat')
   }
 
@@ -172,6 +167,8 @@ export default function Dashboard() {
   }
 
   const resume = session => {
+    setPendingAssessmentFollowUpId(null)
+    setPendingChatPrompt('')
     if (session?.session_id) setSessionId?.(session.session_id)
     setActivePage('chat')
   }
@@ -180,9 +177,11 @@ export default function Dashboard() {
     <main className="mcd-page">
       <div className="mcd-content">
         <header className="mcd-heading">
-          <p className="mcd-date">{today}</p>
-          <h1>{greeting(timezone)}{firstName ? `, ${firstName}` : ''}<span>.</span></h1>
-          <p className="mcd-subtitle">No need to have it all figured out. Start where you are.</p>
+          <div>
+            <p className="mcd-date">{today}</p>
+            <h1>{greeting(timezone)}{firstName ? `, ${firstName}` : ''}<span>.</span></h1>
+          </div>
+          <img className="mcd-view" src="/landscapes/lake.webp" alt="" width="1250" height="833" />
         </header>
 
         {!String(user?.display_name || '').trim() && (
@@ -195,12 +194,10 @@ export default function Dashboard() {
 
         <div className="mcd-home-grid">
           <section className="mcd-start-card" aria-labelledby="mcd-start-title">
-            <p className="mcd-eyebrow">A PLACE TO START</p>
             <h2 id="mcd-start-title">What would help right now?</h2>
-            <p className="mcd-start-copy">Pick the option that feels closest. You can change direction any time.</p>
 
             <div className="mcd-intent-list" role="group" aria-label="Choose how you'd like to begin">
-              {STARTING_POINTS.map(({ id, label, description, Icon }) => {
+              {STARTING_POINTS.map(({ id, label, description }, index) => {
                 const selected = selectedIntentId === id
                 return (
                   <button
@@ -210,7 +207,7 @@ export default function Dashboard() {
                     onClick={() => setSelectedIntentId(id)}
                     aria-pressed={selected}
                   >
-                    <span className="mcd-intent-icon" aria-hidden="true"><Icon size={17} strokeWidth={1.8} /></span>
+                    <span className="mcd-intent-icon" aria-hidden="true">0{index + 1}</span>
                     <span className="mcd-intent-copy">
                       <strong>{label}</strong>
                       <small>{description}</small>
@@ -221,14 +218,12 @@ export default function Dashboard() {
               })}
             </div>
 
-            <div className="mcd-start-footer">
-              <p aria-live="polite">{selectedIntent ? selectedIntent.helper : 'Choose a starting point to continue.'}</p>
-              {selectedIntent && (
+            {selectedIntent && <div className="mcd-start-footer">
+              <p aria-live="polite">{selectedIntent.helper}</p>
                 <button type="button" className="mcd-button-primary" onClick={startSelectedConversation}>
                   {selectedIntent.actionLabel} <ArrowRight size={15} />
                 </button>
-              )}
-            </div>
+            </div>}
 
             <button type="button" className="mcd-checkin-link" onClick={() => setActivePage('assessment')}>
               Prefer guided questions? Take a check-in <ChevronRight size={15} />
@@ -238,7 +233,6 @@ export default function Dashboard() {
           <section className="mcd-activity-card" aria-labelledby="mcd-activity-title">
             <div className="mcd-card-heading">
               <div>
-                <p className="mcd-eyebrow">PICK UP WHERE YOU LEFT OFF</p>
                 <h2 id="mcd-activity-title">Recent activity</h2>
               </div>
               {recent.length > 0 && !activityLoading && (
@@ -285,7 +279,6 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="mcd-activity-empty">
-                <img className="mcd-view" src="/landscapes/lake.webp" alt="" />
                 <p className="mcd-empty-title">Nothing to pick up yet.</p>
                 <p>Your conversations and completed check-ins will show up here.</p>
                 <button type="button" onClick={() => startChat()}>Start your first conversation <ArrowRight size={14} /></button>

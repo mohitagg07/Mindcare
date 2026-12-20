@@ -120,3 +120,9 @@ test('the global stylesheet excludes retired Home/Overview visual systems', () =
   assert.doesNotMatch(globalCss, /\.overview-hero|\.overview-action-card|\.home-hero|\.home-tool-card|@keyframes homeOrbit/)
   assert.match(dashboard, /mcd-home-grid/)
 })
+
+test('a guided start clears stale check-in context and selects the intended chat mode', () => {
+  assert.match(dashboard, /createNewSession\(\)\s+setPendingAssessmentFollowUpId\(null\)\s+setConversationMode\(mode\)/)
+  assert.match(dashboard, /startChat\(selectedIntent.prompt, selectedIntent.mode\)/)
+  for (const mode of ['listen', 'explore', 'next_step']) assert.ok(dashboard.includes("mode: '" + mode + "'"))
+})

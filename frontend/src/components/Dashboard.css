@@ -243,5 +243,40 @@
  .mcd-activity-row time{font-size:11px}
 }
 
-.mcd-activity-empty .mcd-view { width: 100%; height: 110px; object-fit: cover; border-radius: 4px; margin-bottom: 18px; }
-.mcd-home-grid :is(.mcd-activity-card, .mcd-intent-option) { border-radius: 8px; box-shadow: none; }
+.mcd-page { background: #faf9f3; }
+.mcd-heading {
+  display: grid; grid-template-columns: 1fr 1.06fr; align-items: center;
+  gap: 20px; padding-bottom: 24px; border-bottom: 1px solid #d4dace;
+}
+.mcd-heading .mcd-view { display: block; width: 100%; height: clamp(116px, 19vh, 210px); border-radius: 4px; object-fit: cover; object-position: 50% 57%; }
+.mcd-heading .mcd-date { color: #805039; font-size: 13px; font-weight: 500; }
+.mcd-heading h1 { font: 400 clamp(32px, 3vw, 50px)/1.1 var(--mc-font-display); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.mcd-home-grid { align-items: start; gap: clamp(24px, 5vw, 80px); }
+.mcd-home-grid :is(.mcd-start-card, .mcd-activity-card) { border: 0; box-shadow: none; border-radius: 0; padding: 0; background: transparent; }
+.mcd-home-grid :is(.mcd-start-card, .mcd-card-heading) h2 { font: 400 clamp(24px, 2vw, 30px)/1.2 var(--mc-font-display); margin: 0; }
+.mcd-start-card .mcd-intent-list { gap: 0; margin: 16px 0 0; }
+.mcd-start-card .mcd-intent-option {
+  min-height: 72px; border: 0; border-top: 1px solid #d4dace; border-radius: 0; padding: 10px 6px;
+  box-shadow: none; background: transparent; transform: none;
+}
+.mcd-start-card .mcd-intent-option:is(:hover, .is-selected) { background: #eaf0e6; }
+.mcd-start-card .mcd-intent-list .mcd-intent-icon {
+  height: auto; width: 26px; flex-basis: 26px; font: italic 18px var(--mc-font-display);
+  background: transparent; color: #87472e;
+}
+.mcd-home-grid .mcd-intent-copy strong { font-size: 15px; font-weight: 550; }
+.mcd-home-grid .mcd-intent-copy small, .mcd-home-grid .mcd-activity-copy small { font-size: 13px; }
+.mcd-home-grid .mcd-activity-copy strong { font-size: 14px; font-weight: 550; }
+.mcd-home-grid .mcd-activity-type { border: 0; background: none; color: #40624e; }
+.mcd-home-grid .mcd-activity-row { border-color: #d4dace; border-radius: 0; min-height: 72px; }
+.mcd-start-footer { margin-top: 12px; }
+.mcd-start-footer .mcd-button-primary { border-radius: 5px; font-size: 14px; background: #173e34; }
+.mcd-start-card .mcd-checkin-link { color: #30563e; font-size: 13px; }
+@media (max-width: 920px) {
+  .mcd-home-grid { grid-template-columns: minmax(0,1fr); gap: 32px; }
+}
+@media (max-width: 600px) {
+  .mcd-heading { grid-template-columns: 1fr; gap: 16px; border: 0; padding: 0; margin-bottom: 22px; }
+  .mcd-heading .mcd-view { height: clamp(90px, 15vh, 156px); }
+  .mcd-home-grid .mcd-intent-copy small { font-size: 12.5px; }
+}

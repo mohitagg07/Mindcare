@@ -63,3 +63,8 @@ test('legal controls open the correct notice', () => {
     assert.ok(jsx.includes(item))
   }
 })
+
+test('the public demo renders before the account provider and cannot restore private history', () => {
+  const app = read('src/App.jsx').split('export default function App()')[1]
+  assert.match(app, /window.location.pathname === '\/demo'[\s\S]*return \([\s\S]*<Landing[\s\S]*return <AuthProvider>/)
+})

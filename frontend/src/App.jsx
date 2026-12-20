@@ -5,7 +5,7 @@ import AuthGate from './components/AuthGate'
 import Sidebar from './components/Sidebar'
 import IdentityOnboarding from './components/IdentityOnboarding'
 import { getMyProfile } from './api/client'
-import { AlertCircle, Menu, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react'
+import { AlertCircle, Menu, RefreshCw, ShieldCheck } from 'lucide-react'
 
 const pageLoaders = {
   chat: () => import('./components/Chat'),
@@ -30,8 +30,8 @@ function prefetchPage(page) {
 }
 
 const pageMeta = {
-  dashboard: { eyebrow: 'HOME', title: 'A little room for you' },
-  chat: { eyebrow: 'TALK', title: 'Start wherever you are' },
+  dashboard: { eyebrow: 'HOME', title: 'Today' },
+  chat: { eyebrow: 'TALK', title: 'Conversation' },
   assessment: { eyebrow: 'CHECK-IN', title: 'Check-ins' },
   emotion: { eyebrow: 'REFLECT', title: 'Pause and notice' },
   metrics: { eyebrow: 'INSIGHTS', title: 'Your patterns' },
@@ -55,8 +55,9 @@ function LoadingScreen() {
 
 function AppRouter() {
   const { isAuthed, loading, authFlow, authNotice } = useAuth()
-  const [showAuth, setShowAuth] = useState(false)
-  const [authView, setAuthView] = useState('login')
+  const initialView = new URLSearchParams(window.location.search).get('view')
+  const [showAuth, setShowAuth] = useState(initialView === 'login' || initialView === 'register')
+  const [authView, setAuthView] = useState(initialView === 'register' ? 'register' : 'login')
 
   useEffect(() => {
     if (authNotice || authFlow === 'recovery') setShowAuth(true)
@@ -190,12 +191,21 @@ function AuthenticatedApp() {
           </div>
         </header>
         <div className="mc-page-frame" key={activePage}><Suspense fallback={<div className="mc-page-loading" role="status"><span className="mc-loader" />Opening your space…</div>}><PageComponent /></Suspense></div>
-        <div className="mc-bottom-note"><Sparkles size={12} /> Gentle support, not a diagnosis or a substitute for professional care.</div>
+        <div className="mc-bottom-note">MindCare offers AI support. It cannot diagnose or provide emergency care.</div>
       </main>
     </div>
   )
 }
 
 export default function App() {
+  // The shareable demo must never restore or render the viewer's account.
+  if (window.location.pathname === '/demo' || window.location.pathname === '/demo/') {
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <Landing onGetStarted={() => window.location.assign('/?view=register')}
+          onSignIn={() => window.location.assign('/?view=login')} />
+      </Suspense>
+    )
+  }
   return <AuthProvider><AppRouter /></AuthProvider>
 }
