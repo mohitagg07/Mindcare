@@ -316,3 +316,33 @@
 .chat-source-entry { border-top: 1px solid #d7e5db; padding: 12px 0; }
 .chat-source-entry p { margin: 5px 0 8px; }
 .chat-source-entry a { color: #226349; text-underline-offset: 3px; text-decoration: underline; }
+
+.chat-workspace { background: #faf9f3; }
+.chat-scroll-area .chat-welcome { width: min(100%, 660px); text-align: left; padding: 0; }
+.chat-welcome .chat-landscape { width: 100%; height: clamp(88px, 14vh, 164px); object-fit: cover; object-position: 50% 52%; border-radius: 4px; margin-bottom: 22px; }
+.chat-welcome h2 { margin: 0; font-size: clamp(32px, 4vw, 47px); text-align: left; overflow-wrap: anywhere; }
+.chat-welcome h2 em { color: #914e33; }
+.chat-welcome .chat-welcome-copy { margin: 10px 0 20px; font-size: 15px; line-height: 1.5; }
+.chat-welcome .chat-prompt-grid { grid-template-columns: 1fr; gap: 0; }
+.chat-welcome .chat-prompt-card {
+  display: grid; grid-template-columns: 26px 1fr 18px; align-items: center; gap: 10px;
+  min-height: 54px; border: 0; border-top: 1px solid #d3dbd2; border-radius: 0;
+  padding: 10px 4px; background: transparent; box-shadow: none;
+}
+.chat-welcome .chat-prompt-card:hover:not(:disabled) { background: #eef1e9; box-shadow: none; transform: none; }
+.chat-welcome .chat-prompt-card .chat-prompt-icon { width: auto; height: auto; background: none; border: 0; color: #416653; margin: 0; }
+.chat-welcome .chat-prompt-title { font-size: 15px; max-width: none; font-weight: 500; text-align: left; }
+.chat-welcome .chat-prompt-arrow { position: static; color: #416653; }
+.chat-welcome .chat-checkin-invite { background: #edf1e9; box-shadow: none; border-radius: 6px; }
+.chat-welcome .chat-welcome-note { margin-top: 12px; background: none; padding: 4px; border: 0; font-size: 13px; }
+.chat-note-review {
+  width: min(340px, 100%); padding: 16px; background: #fff; border: 1px solid #cedacf;
+  color: #243e34; font-size: 14px; font-weight: 500; text-align: left; border-radius: 8px;
+}
+.chat-note-review textarea { width: 100%; display: block; border: 1px solid #8aa094; border-radius: 4px; padding: 8px; margin-block: 8px; resize: vertical; }
+.chat-note-review p { font-size: 13px; line-height: 1.5; font-weight: 400; }
+.chat-note-review [role=alert] { color: #983e2a; }
+.chat-note-review button { padding: 10px; border-radius: 4px; margin-top: 10px; }
+.chat-note-review button:first-of-type { background: #173e34; color: white; }
+.chat-note-review button:disabled { opacity: .6; }
+.chat-message-stack > small { color: #416653; font-size: 13px; }

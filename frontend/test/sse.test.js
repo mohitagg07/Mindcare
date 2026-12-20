@@ -44,3 +44,20 @@ test('rejects a stream that ends before persistence is confirmed', async () => {
 test('rejects malformed server events', async () => {
   await assert.rejects(readChatEventStream(responseFrom('data: {broken}\n\n'), () => {}), /stream was incomplete/)
 })
+
+test('only known workflow steps become labels, never model data or stream output', async () => {
+  const events = [
+    { type: 'status', step: 'library', query: 'sensitive' },
+    { type: 'status', step: '__proto__' },
+    { type: 'status', step: 'unknown' },
+    { type: 'status', step: 'retry_library' },
+    { type: 'delta', text: 'answer' },
+    { type: 'done', data: { response: 'answer' } },
+  ]
+  const statuses = []
+  const text = []
+  const wire = events.map(item => 'data: ' + JSON.stringify(item) + '\n\n').join('')
+  const result = await readChatEventStream(responseFrom(wire, 2), t => text.push(t), s => statuses.push(s))
+  assert.deepEqual(statuses, ['Checking the wellness library', 'Checking your original wording'])
+  assert.equal(result.data.response, text.join(''))
+})

@@ -21,6 +21,7 @@ import './Dashboard.css'
 const STARTING_POINTS = [
   {
     id: 'talk',
+    mode: 'listen',
     label: 'Talk it through',
     description: 'A little space to say what is on your mind.',
     helper: 'We can start with whatever feels most important to you.',
@@ -30,6 +31,7 @@ const STARTING_POINTS = [
   },
   {
     id: 'clarity',
+    mode: 'explore',
     label: 'Get some clarity',
     description: 'Untangle a thought or feeling, one piece at a time.',
     helper: 'We can slow things down and look at one piece at a time.',
@@ -39,6 +41,7 @@ const STARTING_POINTS = [
   },
   {
     id: 'next-step',
+    mode: 'next_step',
     label: 'Find a next step',
     description: 'Think through one small, realistic thing you could do.',
     helper: 'We will keep the next step small and manageable.',
@@ -86,7 +89,7 @@ function activityTitle(item) {
 }
 
 export default function Dashboard() {
-  const { setActivePage, setSessionId, setPendingChatPrompt } = useApp()
+  const { setActivePage, setSessionId, setPendingChatPrompt, createNewSession, setConversationMode, setPendingAssessmentFollowUpId } = useApp()
   const { user } = useAuth()
   const [sessions, setSessions] = useState([])
   const [assessments, setAssessments] = useState([])
@@ -155,14 +158,17 @@ export default function Dashboard() {
   const allActivityRequestsFailed = activityErrors.sessions && activityErrors.assessments
   const someActivityRequestFailed = activityErrors.sessions || activityErrors.assessments
 
-  const startChat = (prompt = '') => {
+  const startChat = (prompt = '', mode = 'listen') => {
+    createNewSession()
+    setPendingAssessmentFollowUpId(null)
+    setConversationMode(mode)
     if (prompt) setPendingChatPrompt?.(prompt)
     setActivePage('chat')
   }
 
   const startSelectedConversation = () => {
     if (!selectedIntent) return
-    startChat(selectedIntent.prompt)
+    startChat(selectedIntent.prompt, selectedIntent.mode)
   }
 
   const resume = session => {
@@ -279,6 +285,7 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="mcd-activity-empty">
+                <img className="mcd-view" src="/landscapes/lake.webp" alt="" />
                 <p className="mcd-empty-title">Nothing to pick up yet.</p>
                 <p>Your conversations and completed check-ins will show up here.</p>
                 <button type="button" onClick={() => startChat()}>Start your first conversation <ArrowRight size={14} /></button>

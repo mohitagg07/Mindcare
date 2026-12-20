@@ -68,8 +68,8 @@ test('every page family has a final readable helper-text rule', () => {
   const checks = [
     ['../src/index.css', '.mc-auth-root .mc-auth-divider small', 'font-size:10.5px'],
     ['../src/index.css', '.legal-dialog .legal-dialog-eyebrow', 'font-size:11px'],
-    ['../src/pages/Landing.css', '.mc-landing .mc-preview-followup', 'font-size:10.5px'],
-    ['../src/pages/Landing.css', '.mc-landing .mc-journey-card-title', 'font-size:12px'],
+    ['../src/pages/Landing.css', '.mc-landing .mc-preview-followup', 'font-size:13px'],
+    ['../src/pages/Landing.css', '.mc-landing p.mc-overline', 'font-size:12px'],
     ['../src/components/IdentityOnboarding.css', '.mc-identity-wordmark small', 'font-size:11px'],
     ['../src/components/IdentityOnboarding.css', '.mc-identity-intro>p', 'font-size:12.5px'],
     ['../src/components/Sidebar.css', '.mc-side-user-email', 'font-size:11.5px'],

@@ -242,3 +242,6 @@
  .mcd-setup-nudge p,.mcd-intent-copy small,.mcd-start-footer p,.mcd-activity-copy small{font-size:11.5px}
  .mcd-activity-row time{font-size:11px}
 }
+
+.mcd-activity-empty .mcd-view { width: 100%; height: 110px; object-fit: cover; border-radius: 4px; margin-bottom: 18px; }
+.mcd-home-grid :is(.mcd-activity-card, .mcd-intent-option) { border-radius: 8px; box-shadow: none; }

@@ -1,4 +1,13 @@
-export async function readChatEventStream(response, onDelta) {
+const STEPS = {
+  context: 'Preparing this conversation',
+  route: 'Reading your message',
+  library: 'Checking the wellness library',
+  retry_library: 'Checking your original wording',
+  exercise: 'Finding a grounding exercise',
+  compose: 'Writing a response',
+}
+
+export async function readChatEventStream(response, onDelta, onStatus) {
   if (!response.body?.getReader) throw new Error('This browser cannot receive a streamed response. Please reload and try again.')
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
@@ -11,6 +20,7 @@ export async function readChatEventStream(response, onDelta) {
     let event
     try { event = JSON.parse(payload) } catch { throw new Error('The response stream was incomplete. Please try again.') }
     if (event.type === 'delta' && typeof event.text === 'string') onDelta?.(event.text)
+    else if (event.type === 'status' && Object.hasOwn(STEPS, event.step)) onStatus?.(STEPS[event.step])
     else if (event.type === 'error') throw new Error(event.message || 'MindCare could not complete this response. Please retry.')
     else if (event.type === 'done' && event.data && typeof event.data === 'object') completed = event.data
   }

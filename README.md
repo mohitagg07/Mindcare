@@ -16,12 +16,25 @@ MindCare is a mental-wellbeing support application built with React + Vite, Fast
 - **API:** Python 3.11+, FastAPI, Pydantic, async HTTPX
 - **Identity:** Supabase Auth (email/password access tokens)
 - **Database:** Supabase PostgreSQL through PostgREST using the signed-in user's JWT; Row Level Security is enabled
-- **LLM/agent:** AsyncGroq with bounded tool calling; default text model `openai/gpt-oss-20b` (overridable via `GROQ_CHAT_MODEL`)
+- **LLM/agent:** LangGraph, LangChain tools and AsyncGroq with bounded tool calling. Default text model `openai/gpt-oss-20b` (overridable via `GROQ_CHAT_MODEL`)
 - **Vision:** Groq's configurable `qwen/qwen3.8-27b` vision model; explicit unavailable state if the provider fails
 - **Retrieval:** local BM25 and 256-dimensional static embeddings with page citations
 - **Tests:** pytest and Node's built-in test runner; integration tests requiring external credentials are intentionally not run against production data
 
 No MongoDB driver or MongoDB fallback is included. Normal data operations use caller access tokens for PostgREST and Storage, so RLS remains active. A Supabase service-role key is optional and used only by the server-side account deletion endpoint; it is never sent to the browser.
+
+## How the chat workflow works
+
+Both chat endpoints use [one LangGraph workflow](backend/services/groq_service.py). The router handles authentication, saved-turn replay and safety follow-up first. The graph has no persistent checkpointer and disables tracing for these turns.
+
+1. **Prepare context.** When memory is enabled, select up to three approved notes from the account’s latest 20. Matching uses normalized word overlap with Hindi and Hinglish aliases. An explicit request to list memories can include recent notes. Profile shows the full set.
+2. **Choose a response.** Groq can reply directly or request [typed LangChain tools](backend/services/wellness_tools.py) for local search and grounding. The registry contains no write actions.
+3. **Check the search.** An empty result can trigger one local retry with the original short question. The graph caps work at three tool calls and two model calls. The original message is also checked for out-of-scope topics.
+4. **Finish the turn.** The app validates citation markers before displaying them. Live progress events use fixed step names. The router handles storage and sends the final confirmation.
+
+To try the different paths, open a new chat, pick **Help me focus** and send the draft. Open any source under the answer. For a direct conversation, select **Just listen** and describe your day. To keep a preference, use **Save note** under your message, edit the text and explicitly confirm. Saved notes survive deletion of the original chat. Profile controls whether the assistant can use them.
+
+Run `python -m pytest tests/test_chat_graph.py tests/test_groq_streaming.py tests/test_retrieval.py -q` in `backend/` to exercise these branches with synthetic input and mocked model responses.
 
 ## How MindCare finds and cites references
 
@@ -57,6 +70,8 @@ The supplied “MindCare — A Calmer You, Everyday” artwork is cropped into a
 New accounts without a preferred display name see a compact “Make this space yours” card on Home, linking to Profile. Personal details remain optional.
 
 ## Frontend experience
+
+The public preview uses prewritten examples for the four conversation styles. The landscape photographs are served from `frontend/public/landscapes/`. Original Unsplash assets include [lake](https://images.unsplash.com/photo-1470770841072-f978cf4d019e), [hills](https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05) and [forest](https://images.unsplash.com/photo-1441974231531-c6227db76b6e) under the [Unsplash license](https://unsplash.com/license).
 
 The authenticated workspace includes a responsive side navigation, an account-specific profile and response preferences, a welcoming overview with saved conversation/assessment recovery, a conversational chat layout with quick-start prompts, streamed replies, stop/retry behavior and saved-history navigation, a PHQ-9-only public assessment journey, with legacy GAD-7 endpoints and saved records retained for compatibility, responsive emotion/insights screens, profile-time-zone-aware timestamps, keyboard-visible focus states, and reduced-motion handling. The public landing page includes plain-language privacy and use notices. Those notices are an application summary—not a substitute for a complete legal policy.
 
@@ -160,7 +175,7 @@ For Vercel, set `VITE_API_URL` to the deployed FastAPI URL. Never put Groq crede
 - Uses AsyncGroq so inference waits do not block the event loop.
 - Uses bounded conversation history (last 12 persisted messages) and bounded completion size.
 - Streams chat output over server-sent events and derives stable message IDs from the session/request IDs so retries can recover an already-saved reply without duplicating the pair.
-- Keeps optional PDF retrieval lightweight; no ChromaDB, Torch, or LangChain dependency is installed by default.
+- Runs PDF retrieval locally with a compact vocabulary and in-memory ranking.
 - Uses asynchronous Groq Vision requests and strict image type/size checks without loading local model weights at startup.
 - Uses Supabase refresh tokens to renew sessions rather than forcing sign-in on every access-token expiry.
 - Email verification, resend-confirmation, password recovery/password update, expired-link messaging, and optional Google OAuth all use real Supabase Auth endpoints.

@@ -28,3 +28,11 @@ test('chat only auto-scrolls while the reader is near the latest message', () =>
   assert.match(chat, /scrollHeight - scrollTop - clientHeight < 120/)
   assert.match(chat, /shouldAutoScrollRef\.current = true/)
 })
+
+test('only user messages offer a review step before writing a saved note', () => {
+  const review = readFileSync(resolve(here, '../src/components/SaveNote.jsx'), 'utf8')
+  assert.match(chat, /isUser && <SaveNote text=\{msg.content\}/)
+  assert.equal(review.match(/createChatMemory\(/g).length, 1)
+  assert.match(review, /async function approve\(\)[\s\S]*await createChatMemory\(draft.trim\(\)\)/)
+  for (const item of ['Confirm and save', 'onClick={approve}', 'Cancel', 'maxLength={240}', 'role="alert"']) assert.ok(review.includes(item))
+})

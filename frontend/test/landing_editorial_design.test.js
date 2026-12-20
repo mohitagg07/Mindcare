@@ -1,113 +1,65 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { dirname, resolve } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
 
-const here = dirname(fileURLToPath(import.meta.url))
-const read = path => readFileSync(resolve(here, path), 'utf8')
-const hero = () => {
-  const jsx = read('../src/pages/Landing.jsx')
-  const start = jsx.indexOf('<section className="mc-hero mc-hero-reference"')
-  const end = jsx.indexOf('</section>', start) + '</section>'.length
-  return jsx.slice(start, end)
-}
-const heroCss = () => read('../src/pages/LandingHero.css')
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+const jsx = read('src/pages/Landing.jsx')
+const css = read('src/pages/Landing.css') + read('src/pages/LandingHero.css')
 
-test('hero uses the approved headline and simple, natural wording', () => {
-  const section = hero()
-  for (const value of [
-    'A calmer space for your mind',
-    'Give your thoughts',
-    'a little <em>room.</em>',
-    'Talk it out, reflect and check on your mood at your own pace.',
-    'Start a conversation',
-    'href="#approach">Explore MindCare</a>',
-    'onClick={onGetStarted}',
-    'A safe space',
-    'to talk',
-    'Gentle',
-    'check ins',
-    'Your choices',
-    'stay private',
-  ]) assert.ok(section.includes(value), `missing hero copy: ${value}`)
-  assert.ok(!section.includes('—'), 'hero copy should not use dash punctuation')
-  assert.ok(!section.includes('check-ins'), 'avoid hyphenated trust copy')
+test('the real signed-out page renders the sign-in, preview, support and registration paths', async () => {
+  const server = await createServer({ server: { middlewareMode: true, hmr: false }, optimizeDeps: { noDiscovery: true } })
+  try {
+    const { default: Landing } = await server.ssrLoadModule('/src/pages/Landing.jsx')
+    const html = renderToStaticMarkup(createElement(Landing))
+    for (const copy of ['Sign in', 'Give your', 'Start a conversation', 'Just listen', 'Explore', 'Next step', 'Reflect',
+      'Privacy notice', 'Terms of use', 'Support in India', 'prewritten', 'AI companion']) assert.ok(html.includes(copy), copy)
+    for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'), id)
+    assert.equal(html.match(/aria-pressed="true"/g).length, 1)
+  } finally { await server.close() }
 })
 
-test('hero uses the face-free Pexels reading nook photo with responsive image sources', () => {
-  const section = hero()
-  assert.ok(section.includes('images.pexels.com/photos/39972487/pexels-photo-39972487.jpeg'))
-  assert.ok(!section.includes('19291526'))
-  assert.ok(!section.includes('/mindcare-hero.avif'))
-  assert.ok(section.includes('srcSet='))
-  assert.ok(section.includes('width="6000"'))
-  assert.ok(section.includes('height="4000"'))
-  assert.equal((section.match(/<img\b/g) || []).length, 1)
+test('all three local photographs are compressed WebP assets with alternative text', () => {
+  const photos = Array.from(jsx.matchAll(/photo: '(\w+)', title: '[^']+', alt: '[^']+'/g), match => match[1])
+  assert.equal(photos.length, 3)
+  for (const file of photos) {
+    const bytes = readFileSync(new URL('../public/landscapes/' + file + '.webp', import.meta.url))
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+    assert.ok(bytes.length < 450 * 1024)
+  }
+  assert.doesNotMatch(jsx, /images\.pexels|images\.unsplash|setInterval/)
 })
 
-test('desktop hero is full bleed with a dark left text field and natural photography', () => {
-  const css = heroCss()
-  for (const value of [
-    'min-height: 100svh',
-    'position: absolute',
-    'inset: 0',
-    'object-fit: cover',
-    'object-position: 58% 52%',
-    'linear-gradient(90deg',
-    'rgba(6, 22, 14, .94)',
-    'font-size: clamp(60px, 6vw, 91px)',
-    'border-radius: 999px',
-    'background: linear-gradient(135deg, #22a85f 0%, #07834e 100%)',
-  ]) assert.ok(css.includes(value), `missing hero style: ${value}`)
-  assert.ok(!css.includes('scaleX(-1)'), 'the landscape photo should not be flipped')
+test('manual photograph navigation works in both directions with live captions', () => {
+  assert.match(jsx, /move\(-1\)/)
+  assert.match(jsx, /move\(1\)/)
+  assert.match(jsx, /% places.length/)
+  assert.match(jsx, /aria-live="polite"/)
+  assert.match(jsx, /alt=\{place.alt\}/)
 })
 
-test('navigation keeps its transparent desktop header and functional mobile menu', () => {
-  const jsx = read('../src/pages/Landing.jsx')
-  const css = heroCss()
-  assert.ok(jsx.includes('aria-label="Main navigation"'))
-  assert.ok(jsx.includes('setMobileNavOpen'))
-  for (const value of [
-    'position: absolute',
-    'color: rgba(255, 253, 246, .96)',
-    '@media (max-width: 940px)',
-    '.mc-site-nav.is-open',
-    '.mc-mobile-menu-toggle',
-    'border-radius: 999px',
-  ]) assert.ok(css.includes(value), `missing navigation style: ${value}`)
+test('menu has a keyboard exit, focus return and distinct sign-in callback', () => {
+  for (const item of ['onSignIn || onGetStarted', 'onClick={onGetStarted}', 'aria-expanded={open}',
+    'aria-controls="mc-nav"', "event.key === 'Escape'", 'toggle.current?.focus()']) assert.ok(jsx.includes(item), item)
 })
 
-test('trust row is legible on desktop and compact mobile', () => {
-  const css = heroCss()
-  for (const value of [
-    '.mc-hero-trust-row',
-    'grid-template-columns: repeat(3, minmax(0, 1fr))',
-    '@media (max-width: 600px)',
-    'font-size: 10px',
-    'safe-area-inset-bottom',
-  ]) assert.ok(css.includes(value), `missing trust row style: ${value}`)
+test('small views stack the photograph and text and keep the menu reachable', () => {
+  assert.match(css, /@media \(max-width: 760px\)/)
+  assert.match(css, /grid-template-columns: 1fr;/)
+  assert.match(css, /nav.is-open/)
+  assert.doesNotMatch(css, /linear-gradient|radial-gradient/)
 })
 
-test('old ivory panel remains transparent and the photo covers the entire hero', () => {
-  const css = heroCss()
-  const inner = css.match(/\.mc-landing \.mc-hero\.mc-hero-reference \.mc-hero-inner \{[\s\S]*?\n\}/)?.[0] || ''
-  assert.ok(inner.includes('background: transparent'))
-  assert.ok(inner.includes('box-shadow: none'))
-  assert.ok(css.includes('object-fit: cover'))
-  assert.ok(css.includes('inset: 0'))
+test('sample selections are local and never call chat or persist messages', () => {
+  assert.match(jsx, /select\(i\)/)
+  assert.match(jsx, /examples\[selected\].reply/)
+  assert.doesNotMatch(jsx, /sendChat|fetch\(|localStorage/)
 })
 
-test('all other landing sections and legal flows remain unchanged and present', () => {
-  const jsx = read('../src/pages/Landing.jsx')
-  for (const value of [
-    'mc-demo-section',
-    '<ProductPreview />',
-    'mc-approach',
-    'mc-how-section',
-    'mc-care-section',
-    'mc-faq-section',
-    "setLegalView('privacy')",
-    "setLegalView('terms')",
-  ]) assert.ok(jsx.includes(value), `existing landing functionality missing: ${value}`)
+test('legal controls open the correct notice', () => {
+  for (const item of ["setLegalView('privacy')", "setLegalView('terms')", '<LegalNotice view={legalView}', "setLegalView('')"]) {
+    assert.ok(jsx.includes(item))
+  }
 })

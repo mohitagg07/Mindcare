@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { v4 as uuidv4 } from 'uuid'
 import {
-  Send, Plus, Trash2, Heart, UserRound, BookOpen, AlertCircle, Sparkles,
+  Send, Plus, Trash2, Heart, UserRound, BookOpen, AlertCircle,
   ShieldCheck, ArrowUpRight, MessageCircle, Wind, Moon, Brain, LoaderCircle, RefreshCw,
   Copy, Check, Square, ClipboardCheck, ArrowRight, Compass, Footprints,
 } from 'lucide-react'
@@ -15,12 +15,13 @@ import {
   startNewConversation,
 } from '../chat/conversationLifecycle.js'
 import { messageCitations } from '../chat/citations.js'
+import SaveNote from './SaveNote'
 import './ChatPhase3.css'
 
 const QUICK_STARTS = [
-  { icon: Wind, title: 'I feel anxious', text: "I've been feeling anxious lately", tint: 'sage' },
+  { icon: Wind, title: 'I feel anxious', text: 'I feel anxious. Can we try a grounding exercise?', tint: 'sage' },
   { icon: Moon, title: 'Sleep has been hard', text: "I've been having trouble sleeping", tint: 'blue' },
-  { icon: Brain, title: 'Too much on my mind', text: 'I feel overwhelmed with everything', tint: 'plum' },
+  { icon: Brain, title: 'Help me focus', text: 'Can you suggest a way to handle exam stress and show me the source?', tint: 'plum' },
 ]
 
 const CONVERSATION_MODES = [
@@ -64,6 +65,7 @@ function Message({ msg, timeZone, onCopy, copied }) {
             }}>{msg.content}</ReactMarkdown>
           )}
         </div>
+        {isUser && <SaveNote text={msg.content} />}
         {citations.length > 0 && (
           <details className="chat-sources">
             <summary><BookOpen size={15} aria-hidden="true" /> {citations.length === 1 ? 'View source' : 'View sources (' + citations.length + ')'}</summary>
@@ -103,24 +105,24 @@ function Message({ msg, timeZone, onCopy, copied }) {
   )
 }
 
-function TypingIndicator() {
+function TypingIndicator({ status }) {
   return (
     <div className="chat-message from-assistant" role="status" aria-label="MindCare is responding">
       <div className="chat-avatar assistant-avatar"><Heart size={15} fill="currentColor" /></div>
       <div className="chat-message-stack">
-        <div className="chat-message-meta"><span>MindCare</span><span>Thinking it through</span></div>
+        <div className="chat-message-meta"><span>MindCare</span><span>{status || 'Reading your message'}</span></div>
         <div className="chat-typing"><i /><i /><i /></div>
       </div>
     </div>
   )
 }
 
-function StreamingMessage({ content }) {
+function StreamingMessage({ content, status }) {
   return (
     <article className="chat-message from-assistant" aria-label="MindCare response in progress">
       <div className="chat-avatar assistant-avatar"><Heart size={15} fill="currentColor" /></div>
       <div className="chat-message-stack">
-        <div className="chat-message-meta"><span>MindCare</span><span>Writing a response</span></div>
+        <div className="chat-message-meta"><span>MindCare</span><span role="status">{['Checking your original wording', 'Checking the wellness library', 'Finding a grounding exercise'].includes(status) ? status : 'Writing a response'}</span></div>
         <div className="chat-bubble chat-streaming-bubble" aria-live="polite" aria-atomic="false">
           <ReactMarkdown>{content}</ReactMarkdown>
           <span className="chat-stream-cursor" aria-hidden="true" />
@@ -140,6 +142,7 @@ export default function Chat() {
     conversationMode, setConversationMode,
   } = useApp()
   const [input, setInput] = useState('')
+  const [agentStatus, setAgentStatus] = useState('')
   const [loading, setLoading] = useState(false)
   const [historyLoading, setHistoryLoading] = useState(false)
   const [notice, setNotice] = useState('')
@@ -193,11 +196,11 @@ export default function Chat() {
 
   useEffect(() => {
     const area = scrollAreaRef.current
-    if (!area || !shouldAutoScrollRef.current) return
+    if (isNewChat || !area || !shouldAutoScrollRef.current) return
     // Keep scrolling scoped to the chat viewport and only follow new messages when
     // the reader was already near the bottom. Older messages remain readable.
     area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' })
-  }, [messages, loading, streamedResponse])
+  }, [messages, loading, streamedResponse, isNewChat])
 
   useEffect(() => {
     const textarea = inputRef.current
@@ -221,6 +224,7 @@ export default function Chat() {
       setInput('')
       addMessage({ role: 'user', content: text })
     }
+    setAgentStatus('')
     setLoading(true)
     setStreamedResponse('')
     const controller = new AbortController()
@@ -237,6 +241,7 @@ export default function Chat() {
         emotion: currentEmotion?.confidence > 0 && currentEmotion?.emotion !== 'unavailable' ? currentEmotion.emotion : null,
       }, {
         signal: controller.signal,
+        onStatus: setAgentStatus,
         onDelta: (delta) => setStreamedResponse(previous => previous + delta),
       })
       setStreamedResponse('')
@@ -364,14 +369,13 @@ export default function Chat() {
       >
         <div className="chat-content-column">
           {isNewChat ? (
-            <div className="chat-welcome animate-fade-up">
-              <div className="chat-welcome-orb"><Heart size={28} strokeWidth={1.6} /></div>
-              <p className="chat-welcome-kicker"><Sparkles size={13} /> START HERE</p>
-              <h2>{String(user?.display_name || '').trim() ? <>Hi, {String(user.display_name).trim().split(/\s+/)[0]}.<br /></> : <>Start anywhere.<br /></>}<em>One thing at a time.</em></h2>
-              <p className="chat-welcome-copy">{String(user?.display_name || '').trim() ? 'Your saved preferences come with you. Start with whatever is on your mind today.' : 'You can start with a thought, a feeling, or a question.'}</p>
+            <div className="chat-welcome">
+              <img className="chat-landscape" src="/landscapes/hills.webp" width="1250" height="745" alt="" />
+              <h2>{String(user?.display_name || '').trim() ? <>Hi, {String(user.display_name).trim().split(/\s+/)[0]}. </> : null}What’s on your <em>mind?</em></h2>
+              <p className="chat-welcome-copy">Write a few words below, or pick a starting point to edit.</p>
               <div className="chat-prompt-grid">
                 {QUICK_STARTS.map(({ icon: Icon, title, text, tint }) => (
-                  <button key={title} type="button" className={`chat-prompt-card tint-${tint}`} onClick={() => handleSend(text)} disabled={loading || historyLoading || Boolean(failedTurn)}>
+                  <button key={title} type="button" className={`chat-prompt-card tint-${tint}`} onClick={() => { setInput(text); inputRef.current?.focus() }} disabled={loading || historyLoading || Boolean(failedTurn)}>
                     <span className="chat-prompt-icon"><Icon size={17} /></span>
                     <span className="chat-prompt-title">{title}</span>
                     <ArrowUpRight size={15} className="chat-prompt-arrow" />
@@ -396,7 +400,7 @@ export default function Chat() {
                   copied={copiedMessageId === msg.id}
                 />
               ))}
-              {loading && (streamedResponse ? <StreamingMessage content={streamedResponse} /> : <TypingIndicator />)}
+              {loading && (streamedResponse ? <StreamingMessage content={streamedResponse} status={agentStatus} /> : <TypingIndicator status={agentStatus} />)}
             </div>
           )}
         </div>

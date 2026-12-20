@@ -16,3 +16,7 @@ Pillow>=13.0.0,<14.0.0
 
 # Lightweight sentiment signal for trend estimates
 vaderSentiment==3.3.2
+
+# Typed tools and request-scoped workflow
+langchain==1.7.0
+langgraph==1.3.5

@@ -782,6 +782,8 @@ async def chat_stream_endpoint(req: ChatRequest, current_user=Depends(get_curren
                 if event.get("type") == "delta" and isinstance(event.get("text"), str):
                     response_parts.append(event["text"])
                     yield _chat_sse_event({"type": "delta", "text": event["text"]})
+                elif event.get("type") == "status":
+                    yield _chat_sse_event({"type": "status", "step": event["step"]})
                 elif event.get("type") == "meta":
                     final_meta = event
                     tools_used = event.get("tools_used", []) if isinstance(event.get("tools_used"), list) else []
